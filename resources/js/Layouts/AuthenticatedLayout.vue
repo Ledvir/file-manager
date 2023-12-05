@@ -22,6 +22,10 @@ import UserSettingsDropDown from '@/Components/app/UserSettingsDropDown.vue';
                 <SearchForm />
                 <UserSettingsDropDown />
             </div>
+
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <slot />
+            </div>
         </main>
     </div>
 </template>
