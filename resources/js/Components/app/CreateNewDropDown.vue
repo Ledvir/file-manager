@@ -10,7 +10,8 @@
             <MenuItems
                 class="absolute left-0 mt-2 w-32 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none">
                 <div class="px-1 py-1">
-                    <MenuItem v-slot="{ active }"><a class="text-gray-700 block px-4 py-2 text-sm" href="">New Folder</a>
+                    <MenuItem v-slot="{ active }"><a @click.prevent="showCreateFolderModal"
+                        class="text-gray-700 block px-4 py-2 text-sm" href="">New Folder</a>
                     </MenuItem>
                 </div>
                 <div class="px-1 py-1">
@@ -22,8 +23,17 @@
             </MenuItems>
         </transition>
     </Menu>
+    <CreateFolderModal v-model="createFolderModal"></CreateFolderModal>
 </template>
 
 <script setup>
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue';
+import CreateFolderModal from './CreateFolderModal.vue';
+import { ref } from 'vue';
+
+const createFolderModal = ref(false)
+
+function showCreateFolderModal() {
+    createFolderModal.value = true;
+}
 </script>
