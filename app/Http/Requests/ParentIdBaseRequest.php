@@ -18,8 +18,8 @@ class ParentIdBaseRequest extends FormRequest
     {
         $this->parent = File::query()->where('id', $this->input('parent_id'))->first();
 
-        if ($this->parent && $this->parent->isOwnedBy(Auth::id())) {
-            return false
+        if ($this->parent && !$this->parent->isOwnedBy(Auth::id())) {
+            return false;
         }
         return true;
     }
@@ -32,7 +32,7 @@ class ParentIdBaseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'parent_id' -> [
+            'parent_id' => [
                 Rule::exists(File::class, 'id')
                 ->where(function(Builder $query) {
                     return $query

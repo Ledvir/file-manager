@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\File;
+use App\Http\Requests\StoreFolderRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class FileController extends Controller
@@ -17,7 +20,7 @@ class FileController extends Controller
         $data = $request->validated();
         $parent = $request->parent;
 
-        if (!parent) {
+        if (!$parent) {
             $parent = $this->getRoot();
         }
 
