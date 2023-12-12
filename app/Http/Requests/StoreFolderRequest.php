@@ -22,18 +22,18 @@ class StoreFolderRequest extends ParentIdBaseRequest
                 'name' => [
                     'required',
                     Rule::unique(File::class, 'name')
-                    ->where('created_at', Auth::id())
-                    ->where('parent_id', $this->parent_id)
-                    ->whereNull('deleted_at')
+                        ->where('created_by', Auth::id())
+                        ->where('parent_id', $this->parent_id)
+                        ->whereNull('deleted_at')
                 ]
-            ], 
+            ]
         );
     }
 
     public function messages()
     {
         return [
-            'name.unique'=> 'Folder ":input" already exists.'
+            'name.unique' => 'Folder ":input" already exists.'
         ];
     }
 }
