@@ -3,7 +3,7 @@
         <Navigation />
 
         <main @drop.prevent="handleDrop" @dragover.prevent="onDragOver" @dragleave.prevent="onDragLeave"
-            class="flex flex-col flex-1 px-4 overflow-hidden">
+            class="flex flex-col flex-1 px-4 overflow-hidden" :class="dragOver ? 'dropzone' : ''">
 
             <template v-if="dragOver" class="text-gray-500 text-center py-8 text-sm">Drop files here to upload</template>
             <template v-else>
@@ -23,12 +23,27 @@
 import Navigation from '@/Components/app/Navigation.vue';
 import SearchForm from '@/Components/app/SearchForm.vue';
 import UserSettingsDropDown from '@/Components/app/UserSettingsDropDown.vue';
-import { emitter, FILE_UPLOAD_STARTED } from '@/event-bus';
 import { onMounted, ref } from 'vue';
+import { emitter, FILE_UPLOAD_STARTED } from '@/event-bus';
+import { useForm, usePage } from '@inertiajs/vue3';
+
+const page = usePage();
+const fileUploadForm = useForm({
+    files: [],
+    parent_id: null
+})
 
 const dragOver = ref(false)
 
-function handleDrop() {
+function onDragOver() {
+    dragOver.value = true;
+}
+
+function onDragLeave() {
+    dragOver.value = false;
+}
+
+function handleDrop(ev) {
     dragOver.value = false;
     const files = ev.dataTransfer.files
     console.log(files);
@@ -39,16 +54,11 @@ function handleDrop() {
     uploadFiles(files);
 }
 
-function onDragOver() {
-    dragOver.value = true;
-}
-
-function onDragLeave(params) {
-    dragOver.value = false;
-}
-
 function uploadFiles(files) {
-    console.log(files);
+    fileUploadForm.parent_id = page.props.folder.id
+    fileUploadForm.files = files
+
+    fileUploadForm.post(route('file.store'));
 }
 
 onMounted(() => {
@@ -56,3 +66,15 @@ onMounted(() => {
 })
 
 </script>
+
+<style scoped>
+.dropzone {
+    width: 100%;
+    height: 100%;
+    color: #8d8d8d;
+    border: 2px dashed gray;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+</style>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\File;
+use App\Http\Requests\StoreFileRequest;
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Resources\FileResource;
 use Illuminate\Http\Request;
@@ -52,6 +53,13 @@ class FileController extends Controller
         $file->name = $data['name'];
 
         $parent->appendNode($file);
+    }
+
+    function store(StoreFileRequest $request)
+    {
+        $data = $request->validated();
+
+        dd($data);
     }
 
     private function getRoot()
