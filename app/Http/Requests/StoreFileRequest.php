@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\Auth;
 
 class StoreFileRequest extends ParentIdBaseRequest
 {
+    function prepareForValidation() 
+    {
+        $paths = array_filter($this->relative->paths ?? [], fn($f) => $f != null);
+
+        $this->merge([
+            'file_paths' => $paths,
+            'folder_name' => $this->detectFolderName($paths),
+        ]);
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -23,23 +33,54 @@ class StoreFileRequest extends ParentIdBaseRequest
      */
     public function rules(): array
     {
-        return [
+        return array_merge(parent::rules(), [
             'files.*' => [
                 'required',
                 'file',
                 function($attribute, $value, $fail) {
-                    // @var $value \Illuminate\Http\UploadedFile
-                    $file = File::query()->where('name', $value->getClientOriginalName())
+                    if (!$this->goler_name) {
+                        // @var $value \Illuminate\Http\UploadedFile
+                        $file = File::query()->where('name', $value->getClientOriginalName())
                         ->where('created_by', Auth::id())
                         ->where('parent_id', $this->parent_id)
                         ->whereNull('deleted_at')
                         ->exists();
                     
-                    if ($file) {
-                        $fail('File "' .$value->getClientOriginalName(). '" already exists.');
+                        if ($file) {
+                            $fail('File "' .$value->getClientOriginalName(). '" already exists.');
+                        }
+                    }                    
+                }
+            ],
+            'folder_name' => [
+                'nullable',
+                'string',
+                function($attribute, $value, $fail) {
+                    if($value) {
+                        // @var $value \Illuminate\Http\UploadedFile
+                        $file = File::query()->where('name', $value)
+                            ->where('created_by', Auth::id())
+                            ->where('parent_id', $this->parent_id)
+                            ->whereNull('deleted_at')
+                            ->exists();
+                        
+                        if ($file) {
+                            $fail('Folder "' . $value . '" already exists.');
+                        }
                     }
+                    
                 }
             ]
-        ];
+        ]);
+    }
+
+    function detectFolderName($paths) 
+    {
+        if (!$paths) {
+            return null;
+        }
+
+        $parts = explode("/", $paths[0]);
+        return $parts[0];
     }
 }
