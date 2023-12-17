@@ -15,7 +15,8 @@ class FileController extends Controller
     public function myFiles(string $folder = null)
     {
         if ($folder) {
-            $folder = File::query()->where('created_by', Auth::id())
+            $folder = File::query()
+                ->where('created_by', Auth::id())
                 ->where('path', $folder)
                 ->firstOrFail();
         }        

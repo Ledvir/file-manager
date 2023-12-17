@@ -10,7 +10,7 @@ class StoreFileRequest extends ParentIdBaseRequest
 {
     function prepareForValidation() 
     {
-        $paths = array_filter($this->relative->paths ?? [], fn($f) => $f != null);
+        $paths = array_filter($this->relative_paths ?? [], fn($f) => $f != null);
 
         $this->merge([
             'file_paths' => $paths,
@@ -38,16 +38,16 @@ class StoreFileRequest extends ParentIdBaseRequest
                 'required',
                 'file',
                 function($attribute, $value, $fail) {
-                    if (!$this->goler_name) {
+                    if (!$this->folder_name) {
                         // @var $value \Illuminate\Http\UploadedFile
                         $file = File::query()->where('name', $value->getClientOriginalName())
-                        ->where('created_by', Auth::id())
-                        ->where('parent_id', $this->parent_id)
-                        ->whereNull('deleted_at')
-                        ->exists();
+                            ->where('created_by', Auth::id())
+                            ->where('parent_id', $this->parent_id)
+                            ->whereNull('deleted_at')
+                            ->exists();
                     
                         if ($file) {
-                            $fail('File "' .$value->getClientOriginalName(). '" already exists.');
+                            $fail('File "' . $value->getClientOriginalName() . '" already exists.');
                         }
                     }                    
                 }
@@ -81,6 +81,7 @@ class StoreFileRequest extends ParentIdBaseRequest
         }
 
         $parts = explode("/", $paths[0]);
+        
         return $parts[0];
     }
 }
