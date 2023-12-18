@@ -59,8 +59,9 @@ class FileController extends Controller
     function store(StoreFileRequest $request)
     {
         $data = $request->validated();
+        $fileTree = $request->file_tree;
 
-        dd($data);
+        dd($data, $fileTree);
     }
 
     private function getRoot()
