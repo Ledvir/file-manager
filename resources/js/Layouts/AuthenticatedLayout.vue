@@ -17,6 +17,9 @@
             </template>
         </main>
     </div>
+
+    <ErrorDialog />
+    <FormProgress :form="fileUploadForm" />
 </template>
 
 <script setup>
@@ -24,8 +27,10 @@ import Navigation from '@/Components/app/Navigation.vue';
 import SearchForm from '@/Components/app/SearchForm.vue';
 import UserSettingsDropDown from '@/Components/app/UserSettingsDropDown.vue';
 import { onMounted, ref } from 'vue';
-import { emitter, FILE_UPLOAD_STARTED } from '@/event-bus';
+import { emitter, FILE_UPLOAD_STARTED, showErrorDialog } from '@/event-bus';
 import { useForm, usePage } from '@inertiajs/vue3';
+import FormProgress from '@/Components/app/FormProgress.vue';
+import ErrorDialog from '@/Components/ErrorDialog.vue';
 
 const page = usePage();
 const fileUploadForm = useForm({
@@ -62,7 +67,22 @@ function uploadFiles(files) {
     fileUploadForm.files = files;
     fileUploadForm.relative_paths = [...files].map(f => f.webkitRelativePath);
 
-    fileUploadForm.post(route('file.store'));
+    fileUploadForm.post(route('file.store'), {
+        onSuccess: () => {
+
+        },
+        onError: errors => {
+            let message = '';
+
+            if (Object.keys(errors).length > 0) {
+                message = errors[Object.keys(errors)[0]]
+            } else {
+                message = 'Error during file upload. Please try again later.'
+            }
+
+            showErrorDialog(message)
+        }
+    });
 }
 
 onMounted(() => {
