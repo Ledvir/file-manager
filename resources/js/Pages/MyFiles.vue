@@ -21,8 +21,6 @@
             </ol>
         </nav>
         <div class="flex-1 overflow-auto">
-            <pre>{{ allSelected }}</pre>
-            <pre>{{ selected }}</pre>
             <table class="min-w-full">
                 <thead class="bg-gray-100 border-b">
                     <tr>
@@ -44,7 +42,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="file of allFiles.data" :key="file.id" @dblclick="openFolder(file)"
+                    <tr v-for="file of allFiles.data" :key="file.id" @click="$event => toggleFileSelected(file)"
+                        @dblclick="openFolder(file)"
                         class="border-b transition duration-300 ease-in-out hover:bg-blue-100 cursor-pointer"
                         :class="(selected[file.id] || allSelected) ? 'bg-blue-50' : 'bg-white'">
                         <td
@@ -129,6 +128,10 @@ function onSelectAllChange() {
     allFiles.value.data.forEach(f => {
         selected.value[f.id] = allSelected.value
     })
+}
+
+function toggleFileSelected(file) {
+    selected.value[file.id] = !selected.value[file.id];
 }
 
 onUpdated(() => {
