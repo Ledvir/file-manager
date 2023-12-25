@@ -19,7 +19,12 @@
                     </div>
                 </li>
             </ol>
+
+            <div>
+                <DeleteFilesButton :delete-all="allSelected" :dlete-ids="selectedIds" />
+            </div>
         </nav>
+        <pre>{{ selectedIds }}</pre>
         <div class="flex-1 overflow-auto">
             <table class="min-w-full">
                 <thead class="bg-gray-100 border-b">
@@ -42,13 +47,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="file of allFiles.data" :key="file.id" @click="$event => toggleFileSelected(file)"
+                    <tr v-for="file of allFiles.data" :key="file.id" @click="$event => toggleFileSelect(file)"
                         @dblclick="openFolder(file)"
                         class="border-b transition duration-300 ease-in-out hover:bg-blue-100 cursor-pointer"
                         :class="(selected[file.id] || allSelected) ? 'bg-blue-50' : 'bg-white'">
                         <td
                             class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 w-[30px] max-w-[30px] pr-0">
-                            <Checkbox v-model="selected[file.id]" :checked="selected[file.id] || allSelected"></Checkbox>
+                            <Checkbox @change="$event => onSelectCheckboxChange(file)" v-model="selected[file.id]"
+                                :checked="selected[file.id] || allSelected" />
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 flex items-center">
                             <FileIcon :file="file" />
@@ -85,6 +91,8 @@ import { ref } from 'vue';
 import { onUpdated } from 'vue';
 import { httpGet } from "@/Helper/http-helper.js";
 import Checkbox from '@/Components/Checkbox.vue';
+import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
+import { computed } from 'vue';
 
 const allSelected = ref(false);
 const selected = ref({});
@@ -100,6 +108,8 @@ const allFiles = ref({
     data: props.files.data,
     next: props.files.links.next
 })
+
+const selectedIds = computed(() => Object.entries(selected.value).filter(a => a[1]).map(a => a[0]))
 
 function openFolder(file) {
     if (!file.is_folder) {
@@ -130,8 +140,26 @@ function onSelectAllChange() {
     })
 }
 
-function toggleFileSelected(file) {
-    selected.value[file.id] = !selected.value[file.id];
+function toggleFileSelect(file) {
+    selected.value[file.id] = !selected.value[file.id]
+    onSelectCheckboxChange(file)
+}
+
+function onSelectCheckboxChange(file) {
+    if (!selected.value[file.id]) {
+        allSelected.value = false;
+    } else {
+        let checked = true;
+
+        for (const file of allFiles.value.data) {
+            if (!selected.value[file.id]) {
+                checked = false;
+                break;
+            }
+        }
+
+        allSelected.value = checked
+    }
 }
 
 onUpdated(() => {
