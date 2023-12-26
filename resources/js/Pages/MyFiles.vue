@@ -21,10 +21,9 @@
             </ol>
 
             <div>
-                <DeleteFilesButton :delete-all="allSelected" :dlete-ids="selectedIds" />
+                <DeleteFilesButton :delete-all="allSelected" :delete-ids="selectedIds" @delete="onDelete" />
             </div>
         </nav>
-        <pre>{{ selectedIds }}</pre>
         <div class="flex-1 overflow-auto">
             <table class="min-w-full">
                 <thead class="bg-gray-100 border-b">
@@ -160,6 +159,11 @@ function onSelectCheckboxChange(file) {
 
         allSelected.value = checked
     }
+}
+
+function onDelete() {
+    allSelected.value = false
+    selected.value = {}
 }
 
 onUpdated(() => {
