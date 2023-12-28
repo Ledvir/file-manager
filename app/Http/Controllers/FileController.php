@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\File;
 use App\Http\Requests\DestroyFilesRequest;
+use App\Http\Requests\FilesActionRequest;
 use App\Http\Requests\StoreFileRequest;
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Resources\FileResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class FileController extends Controller
@@ -102,7 +105,7 @@ class FileController extends Controller
         }
     }
 
-    public function destroy(FileActionRequest $request) 
+    public function destroy(FilesActionRequest $request) 
     {
         $data = $request->validated();
         $parent = $request->parent;
@@ -126,7 +129,7 @@ class FileController extends Controller
         return to_route('myFiles', ['folder' => $parent->path]);
     }
 
-    public function donwload(FilesActionRequest $request)
+    public function download(FilesActionRequest $request)
     {
         $data = $request->validated();
         $parent = $request->parent;
@@ -149,15 +152,14 @@ class FileController extends Controller
                 if ($file->is_folder) {
                     if($file->children->count() === 0) {
                         return [
-                            'message' => 'The golder is empty'
+                            'message' => 'The folder is empty'
                         ];
                     }
                     $url = $this->createZip($file->children);
                     $filename = $file->name . '.zip';
                 } else {
-                    $dest = 'public/' . pathinfo($file->storage_path);
-                    $storage::copy($file->storage_path, $dest);
-
+                    $dest = 'public/' . pathinfo($file->storage_path, PATHINFO_BASENAME);
+                    Storage::copy($file->storage_path, $dest);                    
                     $url = asset(Storage::url($dest));
                     $filename = $file->name;
                 }
@@ -218,7 +220,7 @@ class FileController extends Controller
             if ($file->is_folder) {
                 $this->addFilesToZip($zip, $file->children, $ancestors . $file->name . '/');
             } else {
-                $zip->addFile(Storage::path($file->stora_path), $ancestors . $file->name);
+                $zip->addFile(Storage::path($file->storage_path), $ancestors . $file->name);
             }
         }
     }

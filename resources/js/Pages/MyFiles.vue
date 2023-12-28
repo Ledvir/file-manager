@@ -21,7 +21,7 @@
             </ol>
 
             <div>
-                <DownloadFilesButton :all="allSelected" :ids="selectedIds" />
+                <DownloadFilesButton :all="allSelected" :ids="selectedIds" class="mr-2" />
                 <DeleteFilesButton :delete-all="allSelected" :delete-ids="selectedIds" @delete="onDelete" />
             </div>
         </nav>
