@@ -18,7 +18,7 @@
 import { ref } from 'vue';
 import ConfirmationDialog from '../ConfirmationDialog.vue';
 import { useForm, usePage } from '@inertiajs/vue3';
-import { showErrorDialog } from '@/event-bus';
+import { showErrorDialog, showSuccessNotification } from '@/event-bus';
 
 const page = usePage();
 const deleteFilesForm = useForm({
@@ -68,6 +68,7 @@ function onDeleteConfirm() {
             showDeleteDialog.value = false
             emit('delete')
 
+            showSuccessNotification('Selected files have been deleted')
         }
     })
     console.log("Delete", props.deleteAll, props.deleteIds);

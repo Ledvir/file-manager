@@ -20,6 +20,7 @@
 
     <ErrorDialog />
     <FormProgress :form="fileUploadForm" />
+    <Notification />
 </template>
 
 <script setup>
@@ -31,6 +32,7 @@ import { emitter, FILE_UPLOAD_STARTED, showErrorDialog } from '@/event-bus';
 import { useForm, usePage } from '@inertiajs/vue3';
 import FormProgress from '@/Components/app/FormProgress.vue';
 import ErrorDialog from '@/Components/ErrorDialog.vue';
+import Notification from '@/Components/Notification.vue';
 
 const page = usePage();
 const fileUploadForm = useForm({
