@@ -28,7 +28,7 @@ import Navigation from '@/Components/app/Navigation.vue';
 import SearchForm from '@/Components/app/SearchForm.vue';
 import UserSettingsDropDown from '@/Components/app/UserSettingsDropDown.vue';
 import { onMounted, ref } from 'vue';
-import { emitter, FILE_UPLOAD_STARTED, showErrorDialog } from '@/event-bus';
+import { emitter, FILE_UPLOAD_STARTED, showErrorDialog, showSuccessNotification } from '@/event-bus';
 import { useForm, usePage } from '@inertiajs/vue3';
 import FormProgress from '@/Components/app/FormProgress.vue';
 import ErrorDialog from '@/Components/ErrorDialog.vue';
@@ -71,7 +71,7 @@ function uploadFiles(files) {
 
     fileUploadForm.post(route('file.store'), {
         onSuccess: () => {
-
+            showSuccessNotification(`${files.length} files have been uploaded`)
         },
         onError: errors => {
             let message = '';

@@ -25,12 +25,14 @@ function close() {
 }
 
 onMounted(() => {
+    let timeout;
     emitter.on(SHOW_NOTIFICATION, ({ type: t, message: msg }) => {
         show.value = true;
         type.value = t;
         message.value = msg;
 
-        setTimeout(() => {
+        if (timeout) clearTimeout(timeout)
+        timeout = setTimeout(() => {
             close()
         }, 5000);
     })
