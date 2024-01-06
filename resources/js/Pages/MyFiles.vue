@@ -19,8 +19,8 @@
                     </div>
                 </li>
             </ol>
-
             <div>
+                <StarFilesButton :all-selected="allSelected" :selected-ids="selectedIds" />
                 <DownloadFilesButton :all="allSelected" :ids="selectedIds" class="mr-2" />
                 <DeleteFilesButton :delete-all="allSelected" :delete-ids="selectedIds" @delete="onDelete" />
             </div>
@@ -94,6 +94,7 @@ import Checkbox from '@/Components/Checkbox.vue';
 import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
 import { computed } from 'vue';
 import DownloadFilesButton from '@/Components/app/DownloadFilesButton.vue';
+import StarFilesButton from '@/Components/app/StarFilesButton.vue';
 
 const allSelected = ref(false);
 const selected = ref({});
