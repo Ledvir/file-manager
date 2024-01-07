@@ -6,18 +6,11 @@
             <path stroke-linecap="round" stroke-linejoin="round"
                 d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
         </svg>
-        Add to favourites
+        Add to favorites
     </button>
-
-    <ConfirmationDialog :show="showConfirmationDialog" message="Are you sure you want to restore selected files?"
-        @cancel="onCancel" @confirm="onConfirm">
-
-    </ConfirmationDialog>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import ConfirmationDialog from '../ConfirmationDialog.vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { showErrorDialog, showSuccessNotification } from '@/event-bus';
 
@@ -27,8 +20,6 @@ const form = useForm({
     ids: [],
     parent_id: null
 })
-
-const showConfirmationDialog = ref(false)
 
 const props = defineProps({
     allSelected: {
@@ -42,32 +33,22 @@ const props = defineProps({
     }
 })
 
-const emit = defineEmits(['restore'])
-
 function onClick() {
     if (!props.allSelected && !props.selectedIds.length) {
-        showErrorDialog('Please select at least one file to restore')
+        showErrorDialog('Please select at least one file')
         return
     }
-    showConfirmationDialog.value = true;
-}
 
-function onCancel() {
-    showConfirmationDialog.value = false;
-}
-
-function onConfirm() {
+    form.parent_id = page.props.folder.id
     if (props.allSelected) {
         form.all = true
     } else {
         form.ids = props.selectedIds
     }
 
-    form.post(route('file.restore'), {
+    form.post(route('file.addToFavorites'), {
         onSuccess: () => {
-            showConfirmationDialog.value = false
-            emit('restore')
-            showSuccessNotification('Selected files have been restored')
+            showSuccessNotification('Selected files have been added to favorites')
         }
     })
 }

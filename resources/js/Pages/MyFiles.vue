@@ -20,7 +20,7 @@
                 </li>
             </ol>
             <div>
-                <StarFilesButton :all-selected="allSelected" :selected-ids="selectedIds" />
+                <AddToFavoritesButton :all-selected="allSelected" :selected-ids="selectedIds" />
                 <DownloadFilesButton :all="allSelected" :ids="selectedIds" class="mr-2" />
                 <DeleteFilesButton :delete-all="allSelected" :delete-ids="selectedIds" @delete="onDelete" />
             </div>
@@ -86,15 +86,12 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { HomeIcon } from '@heroicons/vue/20/solid'
 import FileIcon from '@/Components/app/FileIcon.vue';
-import { onMounted } from 'vue';
-import { ref } from 'vue';
-import { onUpdated } from 'vue';
+import { computed, onMounted, onUpdated, ref } from 'vue';
 import { httpGet } from "@/Helper/http-helper.js";
 import Checkbox from '@/Components/Checkbox.vue';
 import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
-import { computed } from 'vue';
 import DownloadFilesButton from '@/Components/app/DownloadFilesButton.vue';
-import StarFilesButton from '@/Components/app/StarFilesButton.vue';
+import AddToFavoritesButton from '@/Components/app/AddToFavoritesButton.vue';
 
 const allSelected = ref(false);
 const selected = ref({});

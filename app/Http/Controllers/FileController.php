@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\File;
+use App\Models\StarredFile;
 use App\Http\Requests\DestroyFilesRequest;
 use App\Http\Requests\FilesActionRequest;
 use App\Http\Requests\StoreFileRequest;
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Requests\TrashFilesRequest;
 use App\Http\Resources\FileResource;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -278,5 +280,40 @@ class FileController extends Controller
         }
 
         return to_route('trash');
+    }
+
+    public function addToFavorites(FilesActionRequest $request)
+    {
+        $data = $request->validated();
+        $parent = $request->parent;
+
+        $all = $data['all'] ?? false;
+        $ids = $data['ids'] ?? [];
+
+        if (!$all && empty($ids)) {
+            return [
+                'message' => 'Please select files to download'
+            ];
+        }
+
+        if ($all) {
+            $childddren = $parent->children;
+        } else {
+            $children = File::find($ids);
+        }
+
+        $data = [];
+        foreach ($children as $child) {
+            $data[] = [
+                'file_id' => $child->id,
+                'user_id' => Auth::id(),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ];
+        }
+
+        StarredFile::insert($data);
+
+        return to_route('myFiles');
     }
 }
