@@ -48,6 +48,7 @@ function onClick() {
 
     form.post(route('file.addToFavorites'), {
         onSuccess: () => {
+            form.ids = [];
             showSuccessNotification('Selected files have been added to favorites')
         }
     })
