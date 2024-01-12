@@ -289,17 +289,25 @@ class FileController extends Controller
     {
         $data = $request->validated();
 
-        $ids = $data['id'];
+        $id = $data['id'];
         $file = File::find($id);
-        
-        $data = [
-            'file_id' => $file->id,
-            'user_id' => Auth::id(),
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
-        ];
+        $user_id = Auth::id();
 
-        StarredFile::create($data);
+        $starredFile = StarredFile::query()
+            ->where('file_id', $file->id)
+            ->where('user_id', $user_id)
+            ->first();
+
+        if ($starredFile) {
+            $starredFile->delete();
+        } else {                
+            StarredFile::create([
+                'file_id' => $file->id,
+                'user_id' => $user_id,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]);
+        }        
 
         return redirect()->back();
     }

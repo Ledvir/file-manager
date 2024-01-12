@@ -24,7 +24,7 @@ class AddToFavoritesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ids' => Rule::exists('files', 'id')->where(function($query) {
+            'id' => Rule::exists('files', 'id')->where(function($query) {
                 $query->where('created_by', Auth::id());
             })
         ];

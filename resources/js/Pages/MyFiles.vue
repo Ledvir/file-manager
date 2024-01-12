@@ -105,7 +105,7 @@ import { Link, useForm, router } from '@inertiajs/vue3';
 import { HomeIcon } from '@heroicons/vue/20/solid'
 import FileIcon from '@/Components/app/FileIcon.vue';
 import { computed, onMounted, onUpdated, ref } from 'vue';
-import { httpGet } from "@/Helper/http-helper.js";
+import { httpGet, httpPost } from "@/Helper/http-helper.js";
 import Checkbox from '@/Components/Checkbox.vue';
 import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
 import DownloadFilesButton from '@/Components/app/DownloadFilesButton.vue';
@@ -185,15 +185,15 @@ function onDelete() {
 }
 
 function addRemoveFavorite(file) {
-    const form = useForm({
-        id: file.id,
-    })
 
-    form.post(route('file.addToFavorites'), {
-        onSuccess: () => {
-            showSuccessNotification('Selected files have been added to favorites')
-        }
-    })
+    httpPost(route('file.addToFavorites'), { id: file.id })
+        .then(() => {
+            file.is_favourite = !file.is_favourite
+            showSuccessNotification('Selected files have been added to favourites')
+        })
+        .catch(async (er) => {
+            console.log(er.error.message);
+        })
 }
 
 onUpdated(() => {
