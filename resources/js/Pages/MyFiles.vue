@@ -109,7 +109,6 @@ import { httpGet, httpPost } from "@/Helper/http-helper.js";
 import Checkbox from '@/Components/Checkbox.vue';
 import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
 import DownloadFilesButton from '@/Components/app/DownloadFilesButton.vue';
-import AddToFavoritesButton from '@/Components/app/AddToFavoritesButton.vue';
 
 const allSelected = ref(false);
 const selected = ref({});
@@ -188,8 +187,8 @@ function addRemoveFavorite(file) {
 
     httpPost(route('file.addToFavorites'), { id: file.id })
         .then(() => {
-            file.is_favourite = !file.is_favourite
-            showSuccessNotification('Selected files have been added to favourites')
+            file.is_favorite = !file.is_favorite
+            showSuccessNotification('Selected files have been added to favorites')
         })
         .catch(async (er) => {
             console.log(er.error.message);

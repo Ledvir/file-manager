@@ -1,4 +1,4 @@
-import {usePage} from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 
 export function httpGet(url) {
     return fetch(url, {
@@ -25,7 +25,7 @@ export function httpPost(url, data) {
                 resolve(response.json());
             } else {
                 response.json().then((data) => {
-                    reject({response, error: data})
+                    reject({ response, error: data })
                 })
             }
         })
