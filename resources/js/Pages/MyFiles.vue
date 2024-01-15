@@ -19,8 +19,11 @@
                     </div>
                 </li>
             </ol>
-            <div>
-                <AddToFavoritesButton :all-selected="allSelected" :selected-ids="selectedIds" />
+            <div class="flex">
+                <label class="flex items-center mr-3">
+                    Only Favorites
+                    <Checkbox @change="showOnlyFavorites" v-model:checked="onlyFavorites" class="ml-2" />
+                </label>
                 <DownloadFilesButton :all="allSelected" :ids="selectedIds" class="mr-2" />
                 <DeleteFilesButton :delete-all="allSelected" :delete-ids="selectedIds" @delete="onDelete" />
             </div>
@@ -111,6 +114,7 @@ import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
 import DownloadFilesButton from '@/Components/app/DownloadFilesButton.vue';
 
 const allSelected = ref(false);
+const onlyFavorites = ref(false);
 const selected = ref({});
 const loadMoreIntersect = ref(null)
 
@@ -124,6 +128,7 @@ const allFiles = ref({
     data: props.files.data,
     next: props.files.links.next
 })
+let params = null;
 
 const selectedIds = computed(() => Object.entries(selected.value).filter(a => a[1]).map(a => a[0]))
 
@@ -195,6 +200,15 @@ function addRemoveFavorite(file) {
         })
 }
 
+function showOnlyFavorites() {
+    if (onlyFavorites.value) {
+        params.set('favorites', 1)
+    } else {
+        params.delete('favorites')
+    }
+    router.get(window.location.pathname + '?' + params.toString())
+}
+
 onUpdated(() => {
     console.log("111");
     allFiles.value = {
@@ -204,6 +218,10 @@ onUpdated(() => {
 })
 
 onMounted(() => {
+    params = new URLSearchParams(window.location.search)
+    console.log(params.get('favorites'));
+    onlyFavorites.value = params.get('favorites') === '1'
+
     const observer = new IntersectionObserver((entries) => entries.forEach(entry => entry.isIntersecting && loadMore()), {
         rootMargin: '-250px 0px 0px 0px'
     })
