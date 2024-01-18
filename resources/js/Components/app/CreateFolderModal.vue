@@ -32,6 +32,7 @@ import TextInput from '../TextInput.vue';
 import SecondaryButton from '../SecondaryButton.vue';
 import PrimaryButton from '../PrimaryButton.vue';
 import { nextTick, ref } from 'vue';
+import { showSuccessNotification } from '@/event-bus';
 
 const form = useForm({
     name: '',
@@ -52,13 +53,16 @@ function onShow() {
 }
 
 function createFolder() {
+
     form.parent_id = page.props.folder.id
+    const name = form.name;
     form.post(route('folder.create'), {
         preserveScroll: true,
         onSuccess: () => {
             closeModal()
+            // Show success notification
+            showSuccessNotification(`The folder "${name}" was`)
             form.reset();
-
         },
         onError: () => folderNameInput.value.focus()
     })

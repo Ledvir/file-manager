@@ -319,4 +319,36 @@ class FileController extends Controller
 
         return redirect()->back();
     }
+
+    public function share(FilesActionRequest $request)
+    {
+        $data = $request->validated();
+        $parent = $request->parent;
+
+        $all = $data['all'] ?? false;
+        $ids = $data['ids'] ?? [];
+
+        if (!$all && empty($ids)) {
+            return [
+                'message' => 'Please select files to share'
+            ];
+        }
+
+        if ($all) {
+            $files = $parent->children;
+        } else {
+            $files = File::find($ids);
+        }
+
+        $data = [];
+        foreach ($files as $file) {
+            $data[] = [
+                'file_id' => $file->id,
+                'user_id' => 
+            ];
+        }
+        FileShare::create([
+            'file_id' => 
+        ])
+    }
 }

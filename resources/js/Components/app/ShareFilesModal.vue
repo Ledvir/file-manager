@@ -33,7 +33,7 @@ import PrimaryButton from '../PrimaryButton.vue';
 import { nextTick, ref } from 'vue';
 
 const form = useForm({
-    emails: [],
+    email: null,
     file_ids: []
 })
 const page = usePage();
@@ -52,12 +52,12 @@ function onShow() {
 
 function share() {
     form.parent_id = page.props.folder.id
-    form.post(route('folder.create'), {
+    form.post(route('file.share'), {
         preserveScroll: true,
         onSuccess: () => {
             closeModal()
             form.reset();
-
+            // Show success notification            
         },
         onError: () => folderNameInput.value.focus()
     })
