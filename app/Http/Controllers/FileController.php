@@ -7,6 +7,7 @@ use App\Models\StarredFile;
 use App\Http\Requests\AddToFavoritesRequest;
 use App\Http\Requests\DestroyFilesRequest;
 use App\Http\Requests\FilesActionRequest;
+use App\Http\Requests\ShareFilesRequest;
 use App\Http\Requests\StoreFileRequest;
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Requests\TrashFilesRequest;
@@ -320,18 +321,25 @@ class FileController extends Controller
         return redirect()->back();
     }
 
-    public function share(FilesActionRequest $request)
+    public function share(ShareFilesRequest $request)
     {
         $data = $request->validated();
         $parent = $request->parent;
 
         $all = $data['all'] ?? false;
+        $email = $data['email'] ?? false;
         $ids = $data['ids'] ?? [];
 
         if (!$all && empty($ids)) {
             return [
                 'message' => 'Please select files to share'
             ];
+        }
+
+        $user = User::query()->where('email', $email)->first();
+
+        if (!$user) {
+            return redirect()->back();
         }
 
         if ($all) {
@@ -344,11 +352,13 @@ class FileController extends Controller
         foreach ($files as $file) {
             $data[] = [
                 'file_id' => $file->id,
-                'user_id' => 
+                'user_id' => $user->id,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
             ];
         }
-        FileShare::create([
-            'file_id' => 
-        ])
+        FileShare::insert($data);
+
+        return redirect()->back();
     }
 }

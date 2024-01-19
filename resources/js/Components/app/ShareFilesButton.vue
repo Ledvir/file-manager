@@ -9,7 +9,9 @@
         Share
     </button>
 
-    <ShareFilesModal v-model="showEmailsModal" />
+    <pre>{{ allSelected }}</pre>
+    <pre>{{ selectedIds }}</pre>
+    <ShareFilesModal v-model="showEmailsModal" :all-selected="allSelected" :selectedIds="selectedIds" />
 </template>
 
 <script setup>
@@ -47,25 +49,5 @@ function onClick() {
         return
     }
     showEmailsModal.value = true;
-}
-
-function onCancel() {
-    showEmailsModal.value = false;
-}
-
-function onConfirm() {
-    if (props.allSelected) {
-        form.all = true
-    } else {
-        form.ids = props.selectedIds
-    }
-
-    form.post(route('file.restore'), {
-        onSuccess: () => {
-            showEmailsModal.value = false
-            emit('restore')
-            showSuccessNotification('Selected files have been restored')
-        }
-    })
 }
 </script>

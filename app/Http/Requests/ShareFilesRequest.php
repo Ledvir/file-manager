@@ -17,7 +17,6 @@ class ShareFilesRequest extends FilesActionRequest
     {
         return array_merge(parent::rules(), [
             'email' => 'required|email',
-            })
         ]);
     }
 }

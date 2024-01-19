@@ -1,8 +1,8 @@
 <template>
-    <Modal :show="modelValue" @show="onShow" max-width="sm">
+    <Modal :show="props.modelValue" @show="onShow" max-width="sm">
         <div class="p-6">
             <h2 class="text-lg font-medium text-gray-900">
-                Share Files
+                Share Files {{ selectedIds }}
             </h2>
             <div class="mt-6">
                 <InputLabel for="shareEmail" value="Enter Email Addresses" class="sr-only"></InputLabel>
@@ -34,33 +34,45 @@ import { nextTick, ref } from 'vue';
 
 const form = useForm({
     email: null,
-    file_ids: []
+    all: false,
+    ids: [],
+    parent_id: null
 })
 const page = usePage();
 
-const folderNameInput = ref(null)
+const emailInput = ref(null)
 
-const { modelValue } = defineProps({
-    modelValue: Boolean
+const props = defineProps({
+    modelValue: Boolean,
+    allSelected: Boolean,
+    selectedIds: Array
 })
 
 const emit = defineEmits(['update:modelValue'])
 
 function onShow() {
-    nextTick(() => folderNameInput.value.focus())
+    nextTick(() => emailInput.value.focus())
 }
 
 function share() {
     form.parent_id = page.props.folder.id
-    form.post(route('file.share'), {
-        preserveScroll: true,
-        onSuccess: () => {
-            closeModal()
-            form.reset();
-            // Show success notification            
-        },
-        onError: () => folderNameInput.value.focus()
-    })
+    console.log(props.selectedIds, props.allSelected);
+    if (props.allSelected) {
+        form.all = true;
+        form.ids = [];
+    } else {
+        form.ids = props.selectedIds
+    }
+    form.all =
+        form.post(route('file.share'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                closeModal()
+                form.reset();
+                // Show success notification            
+            },
+            onError: () => emailInput.value.focus()
+        })
 }
 
 function closeModal() {
