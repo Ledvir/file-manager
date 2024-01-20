@@ -7,9 +7,10 @@
             <div class="mt-6">
                 <InputLabel for="shareEmail" value="Enter Email Addresses" class="sr-only"></InputLabel>
 
-                <TextInput type="text" ref="emailInput" id="shareEmail" v-model="form.emails" class="mt-1 block w-full"
-                    placeholder="Enter Email Addresses" @keyup.enter="share"></TextInput>
-                <InputError :message="form.errors.name" class="mt-2"></InputError>
+                <TextInput type="text" ref="emailInput" id="shareEmail" v-model="form.emails"
+                    :class="form.errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''"
+                    class="mt-1 block w-full" placeholder="Enter Email Addresses" @keyup.enter="share"></TextInput>
+                <InputError :message="form.errors.email" class="mt-2"></InputError>
             </div>
             <div class="mt-6 flex justify-end">
                 <SecondaryButton @click="closeModal">Cancel</SecondaryButton>
