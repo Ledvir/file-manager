@@ -9,8 +9,6 @@
         Share
     </button>
 
-    <pre>{{ allSelected }}</pre>
-    <pre>{{ selectedIds }}</pre>
     <ShareFilesModal v-model="showEmailsModal" :all-selected="allSelected" :selectedIds="selectedIds" />
 </template>
 

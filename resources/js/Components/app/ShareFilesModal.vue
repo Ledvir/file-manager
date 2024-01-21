@@ -2,12 +2,12 @@
     <Modal :show="props.modelValue" @show="onShow" max-width="sm">
         <div class="p-6">
             <h2 class="text-lg font-medium text-gray-900">
-                Share Files {{ selectedIds }}
+                Share Files
             </h2>
             <div class="mt-6">
                 <InputLabel for="shareEmail" value="Enter Email Addresses" class="sr-only"></InputLabel>
 
-                <TextInput type="text" ref="emailInput" id="shareEmail" v-model="form.emails"
+                <TextInput type="text" ref="emailInput" id="shareEmail" v-model="form.email"
                     :class="form.errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''"
                     class="mt-1 block w-full" placeholder="Enter Email Addresses" @keyup.enter="share"></TextInput>
                 <InputError :message="form.errors.email" class="mt-2"></InputError>
@@ -32,6 +32,7 @@ import TextInput from '../TextInput.vue';
 import SecondaryButton from '../SecondaryButton.vue';
 import PrimaryButton from '../PrimaryButton.vue';
 import { nextTick, ref } from 'vue';
+import { showSuccessNotification } from '@/event-bus';
 
 const form = useForm({
     email: null,
@@ -64,16 +65,17 @@ function share() {
     } else {
         form.ids = props.selectedIds
     }
-    form.all =
-        form.post(route('file.share'), {
-            preserveScroll: true,
-            onSuccess: () => {
-                closeModal()
-                form.reset();
-                // Show success notification            
-            },
-            onError: () => emailInput.value.focus()
-        })
+    const email = form.email
+    form.post(route('file.share'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            closeModal()
+            form.reset();
+            // Show success notification
+            showSuccessNotification(`Selected files will be shared to "${email}" if the emails exist in the system`)
+        },
+        onError: () => emailInput.value.focus()
+    })
 }
 
 function closeModal() {
