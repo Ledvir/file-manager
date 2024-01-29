@@ -74,6 +74,7 @@ class FileController extends Controller
             ->where('created_by', Auth::id())
             ->orderBy('is_folder', 'desc')
             ->orderBy('deleted_at', 'desc')
+            ->orderBy('files.id', 'desc')
             ->paginate(10);
 
         $files = FileResource::collection($files);
@@ -373,10 +374,45 @@ class FileController extends Controller
             ];
         }
         FileShare::insert($data);
-
         
         Mail::to($user)->send(new ShareFilesMail($user, Auth::user(), $files));
 
         return redirect()->back();
+    }
+
+    public function sharedWithMe(Request $request)
+    {
+        $files = File::query()
+            ->join('file_shares', 'file_shares.file_id', 'files_id')
+            ->where('file_shares.user_id', Auth::id())
+            ->orderBy('file_shares.create_at', 'desc')
+            ->orderBy('files.id', 'desc')
+            ->paginate(10);
+
+        $files = FileResource::collection($files);
+
+        if ($request->wantsJson()) {
+            return $files;
+        }
+
+        return Inertia::render('ShareWithMe', compact('files'));
+    }
+
+    public function sharedByMe(Request $request)
+    {
+        $files = File::query()
+            ->join('file_shares', 'file_shares.file_id', 'files_id')
+            ->where('files.created_by', Auth::id())
+            ->orderBy('file_shares.create_at', 'desc')
+            ->orderBy('files.id', 'desc')
+            ->paginate(10);
+
+        $files = FileResource::collection($files);
+
+        if ($request->wantsJson()) {
+            return $files;
+        }
+
+        return Inertia::render('SharedByMe', compact('files'));
     }
 }

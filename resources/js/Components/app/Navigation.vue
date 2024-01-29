@@ -9,8 +9,8 @@
 
             <div class="py-3">
                 <NavLink :href="route('myFiles')" :active="$page.url === '/my-files'">My Files</NavLink>
-                <NavLink href="/">Shared with Me</NavLink>
-                <NavLink href="/">Shared by me</NavLink>
+                <NavLink :href="route('file.sharedWithMe')" :active="$page.url === '/share-with-me'">Shared with me</NavLink>
+                <NavLink :href="route('file.sharedByMe')" :active="$page.url === '/share-by-me'">Shared by me</NavLink>
                 <NavLink :href="route('trash')" :active="$page.url === '/trash'">Trash</NavLink>
             </div>
         </div>
