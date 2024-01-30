@@ -380,39 +380,59 @@ class FileController extends Controller
         return redirect()->back();
     }
 
-    public function sharedWithMe(Request $request)
+    public function downloadSharedWithMe(FilesActionRequest $request)
     {
-        $files = File::query()
-            ->join('file_shares', 'file_shares.file_id', 'files_id')
-            ->where('file_shares.user_id', Auth::id())
-            ->orderBy('file_shares.create_at', 'desc')
-            ->orderBy('files.id', 'desc')
-            ->paginate(10);
+        $data = $request->validated();
 
-        $files = FileResource::collection($files);
+        $all = $data['all'] ?? false;
+        $ids = $data['ids'] ?? [];
 
-        if ($request->wantsJson()) {
-            return $files;
+        if (!$all && empty($ids)) {
+            return [
+                'message' => 'Please select files to download'
+            ];
         }
 
-        return Inertia::render('ShareWithMe', compact('files'));
+        $zipName = 'shared_with_me';
+        if ($all) {
+            $files = File::getSharedWithMe()->get();
+            $url = $this->createZip($files);
+            $filename = $zipName . '.zip';
+        } else {
+            [$url, $filename] = $this->getDownloadUrl($ids, $zipName);
+        }
+
+        return [
+            'url' => $url,
+            'filename' => $filename
+        ];
     }
 
-    public function sharedByMe(Request $request)
+    public function downloadSharedByMe(FilesActionRequest $request)
     {
-        $files = File::query()
-            ->join('file_shares', 'file_shares.file_id', 'files_id')
-            ->where('files.created_by', Auth::id())
-            ->orderBy('file_shares.create_at', 'desc')
-            ->orderBy('files.id', 'desc')
-            ->paginate(10);
+        $data = $request->validated();
 
-        $files = FileResource::collection($files);
+        $all = $data['all'] ?? false;
+        $ids = $data['ids'] ?? [];
 
-        if ($request->wantsJson()) {
-            return $files;
+        if (!$all && empty($ids)) {
+            return [
+                'message' => 'Please select files to download'
+            ];
         }
 
-        return Inertia::render('SharedByMe', compact('files'));
+        $zipName = 'shared_by_me';
+        if ($all) {
+            $files = File::getSharedByMe()->get();
+            $url = $this->createZip($files);
+            $filename = $zipName . '.zip';
+        } else {
+            [$url, $filename] = $this->getDownloadUrl($ids, $zipName);
+        }
+
+        return [
+            'url' => $url,
+            'filename' => $filename
+        ];
     }
 }

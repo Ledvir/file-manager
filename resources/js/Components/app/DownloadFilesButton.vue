@@ -33,7 +33,9 @@ function download() {
     }
 
     const p = new URLSearchParams();
-    p.append('parent_id', page.props.folder.id);
+    if (page.props.folder?.id) {
+        p.append('parent_id', page.props.folder?.id);
+    }
 
     if (props.all) {
         p.append('all', props.all ? 1 : 0);
@@ -46,8 +48,8 @@ function download() {
     httpGet(route('file.download') + '?' + p.toString())
         .then(res => {
             console.log(res);
-            if (!res.url) return; 
-                
+            if (!res.url) return;
+
             const a = document.createElement('a');
             a.download = res.filename;
             a.href = res.url;
