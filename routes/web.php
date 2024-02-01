@@ -43,7 +43,8 @@ Route::controller(FileController::class)
         Route::get('/shared-with-me', 'sharedWithMe')->name('file.sharedWithMe');
         Route::get('/shared-by-me', 'sharedByMe')->name('file.sharedByMe');
         Route::get('/file/download', 'download')->name('file.download');
-        Route::get('/file/download-shared-with-me', 'downloadShareWithMe')->name('file.downloadSharedWithMe');        
+        Route::get('/file/download-shared-with-me', 'downloadShareWithMe')->name('file.downloadSharedWithMe');
+        Route::get('/file/download-shared-by-me', 'downloadShareByMe')->name('file.downloadSharedByMe');
     });
 
 Route::middleware('auth')->group(function () {

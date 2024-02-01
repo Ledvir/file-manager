@@ -2,7 +2,7 @@
     <AuthenticatedLayout>
         <nav class="flex items-center justify-between p-1 mb-3">
             <div>
-                <DownloadFilesButton :all="allSelected" :ids="selectedIds" class="mr-2" />
+                <DownloadFilesButton :all="allSelected" :ids="selectedIds" class="mr-2" :shared-with-me="true" />
             </div>
         </nav>
         <div class="flex-1 overflow-auto">
