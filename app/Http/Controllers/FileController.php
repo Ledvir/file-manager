@@ -28,27 +28,36 @@ class FileController extends Controller
 {
     public function myFiles(Request $request, string $folder = null)
     {
+        $search = $request->get('search');
+
         if ($folder) {
             $folder = File::query()
                 ->where('created_by', Auth::id())
                 ->where('path', $folder)
                 ->firstOrFail();
-        }        
+        }
         if (!$folder) {
             $folder = $this->getRoot();
         }
 
-        $favorites = (int)$request->get('favorites');        
+        $favourites = (int)$request->get('favourites');
 
         $query = File::query()
             ->select('files.*')
             ->with('starred')
-            ->where('parent_id', $folder->id)
             ->where('created_by', Auth::id())
+            ->where('_lft', '!=', 1)
             ->orderBy('is_folder', 'desc')
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc');
-        if ($favorites === 1) {
+            ->orderBy('files.created_at', 'desc')
+            ->orderBy('files.id', 'desc');
+
+        if ($search) {
+            $query->where('name', 'like', "%$search%");
+        } else {
+            $query->where('parent_id', $folder->id);
+        }
+
+        if ($favourites === 1) {
             $query->join('starred_files', 'starred_files.file_id', '=', 'files.id')
                 ->where('starred_files.user_id', Auth::id());
         }
@@ -62,7 +71,7 @@ class FileController extends Controller
         }
 
         $ancestors = FileResource::collection([...$folder->ancestors, $folder]);
-        
+
         $folder = new FileResource($folder);
 
         return Inertia::render('MyFiles', compact('files', 'folder', 'ancestors'));

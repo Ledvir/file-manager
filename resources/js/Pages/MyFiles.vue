@@ -42,6 +42,9 @@
                         <th class="text-sm font-medium text-gray-900 px-6 py-4 text-left">
                             Name
                         </th>
+                        <th v-if="search" class="text-sm font-medium text-gray-900 px-6 py-4 text-left">
+                            Path
+                        </th>
                         <th class="text-sm font-medium text-gray-900 px-6 py-4 text-left">
                             Owner
                         </th>
@@ -82,6 +85,9 @@
                             <FileIcon :file="file" />
                             {{ file.name }}
                         </td>
+                        <td v-if="search" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ file.path }}
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {{ file.owner }}
                         </td>
@@ -105,7 +111,7 @@
 
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Link, useForm, router } from '@inertiajs/vue3';
+import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import { HomeIcon } from '@heroicons/vue/20/solid'
 import FileIcon from '@/Components/app/FileIcon.vue';
 import { computed, onMounted, onUpdated, ref } from 'vue';
@@ -115,10 +121,13 @@ import DeleteFilesButton from '@/Components/app/DeleteFilesButton.vue';
 import DownloadFilesButton from '@/Components/app/DownloadFilesButton.vue';
 import ShareFilesButton from '@/Components/app/ShareFilesButton.vue';
 
+const page = usePage();
+
 const allSelected = ref(false);
 const onlyFavorites = ref(false);
 const selected = ref({});
 const loadMoreIntersect = ref(null)
+let search = ref('');
 
 const props = defineProps({
     files: Object,
@@ -221,8 +230,12 @@ onUpdated(() => {
 
 onMounted(() => {
     params = new URLSearchParams(window.location.search)
-    console.log(params.get('favorites'));
-    onlyFavorites.value = params.get('favorites') === '1'
+    onlyFavourites.value = params.get('favourites') === '1'
+
+    search.value = params.get('search')
+    emitter.on(ON_SEARCH, (value) => {
+        search.value = value
+    })
 
     const observer = new IntersectionObserver((entries) => entries.forEach(entry => entry.isIntersecting && loadMore()), {
         rootMargin: '-250px 0px 0px 0px'
