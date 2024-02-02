@@ -8,10 +8,12 @@
             <CreateNewDropdown />
 
             <div class="py-3">
-                <NavLink :href="route('myFiles')" :active="$page.url === '/my-files'">My Files</NavLink>
-                <NavLink :href="route('file.sharedWithMe')" :active="$page.url === '/share-with-me'">Shared with me</NavLink>
-                <NavLink :href="route('file.sharedByMe')" :active="$page.url === '/share-by-me'">Shared by me</NavLink>
-                <NavLink :href="route('trash')" :active="$page.url === '/trash'">Trash</NavLink>
+                <NavLink :href="route('myFiles')" :active="$page.props.route_name === 'myFiles'">My Files</NavLink>
+                <NavLink :href="route('file.sharedWithMe')" :active="$page.props.route_name === 'file.sharedWithMe'">Shared
+                    with me</NavLink>
+                <NavLink :href="route('file.sharedByMe')" :active="$page.props.route_name === 'file.sharedByMe'">Shared by
+                    me</NavLink>
+                <NavLink :href="route('trash')" :active="$page.props.route_name === 'trash'">Trash</NavLink>
             </div>
         </div>
     </nav>
@@ -19,9 +21,9 @@
 
 <script setup>
 import { Link } from '@inertiajs/vue3'
-import ApplicationLogo from '../ApplicationLogo.vue';
-import CreateNewDropdown from '@/Components/app/CreateNewDropDown.vue';
-import NavLink from '../NavLink.vue';
+import ApplicationLogo from "@/Components/ApplicationLogo.vue";
+import CreateNewDropdown from "@/Components/app/CreateNewDropdown.vue";
+import NavLink from "@/Components/NavLink.vue";
 </script>
 
 <style scoped></style>

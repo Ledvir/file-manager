@@ -40,7 +40,7 @@ class FileController extends Controller
             $folder = $this->getRoot();
         }
 
-        $favourites = (int)$request->get('favourites');
+        $favorites = (int)$request->get('favorites');
 
         $query = File::query()
             ->select('files.*')
@@ -57,7 +57,7 @@ class FileController extends Controller
             $query->where('parent_id', $folder->id);
         }
 
-        if ($favourites === 1) {
+        if ($favorites === 1) {
             $query->join('starred_files', 'starred_files.file_id', '=', 'files.id')
                 ->where('starred_files.user_id', Auth::id());
         }
@@ -77,14 +77,20 @@ class FileController extends Controller
         return Inertia::render('MyFiles', compact('files', 'folder', 'ancestors'));
     }
 
-    public function trash(Request $request) 
+    public function trash(Request $request)
     {
-        $files = File::onlyTrashed()
+        $search = $request->get('search');
+        $query = File::onlyTrashed()
             ->where('created_by', Auth::id())
             ->orderBy('is_folder', 'desc')
             ->orderBy('deleted_at', 'desc')
-            ->orderBy('files.id', 'desc')
-            ->paginate(10);
+            ->orderBy('files.id', 'desc');
+
+        if ($search) {
+            $query->where('name', 'like', "%$search%");
+        }
+
+        $files = $query->paginate(10);
 
         $files = FileResource::collection($files);
 
@@ -93,6 +99,45 @@ class FileController extends Controller
         }
 
         return Inertia::render('Trash', compact('files'));
+    }
+
+    public function sharedWithMe(Request $request)
+    {
+        $search = $request->get('search');
+        $query = File::getSharedWithMe();
+
+        if ($search) {
+            $query->where('name', 'like', "%$search%");
+        }
+
+        $files = $query->paginate(10);
+
+        $files = FileResource::collection($files);
+
+        if ($request->wantsJson()) {
+            return $files;
+        }
+
+        return Inertia::render('SharedWithMe', compact('files'));
+    }
+
+    public function sharedByMe(Request $request)
+    {
+        $search = $request->get('search');
+        $query = File::getSharedByMe();
+
+        if ($search) {
+            $query->where('name', 'like', "%$search%");
+        }
+
+        $files = $query->paginate(10);
+        $files = FileResource::collection($files);
+
+        if ($request->wantsJson()) {
+            return $files;
+        }
+
+        return Inertia::render('SharedByMe', compact('files'));
     }
 
     public function createFolder(StoreFolderRequest $request)
@@ -387,45 +432,6 @@ class FileController extends Controller
         Mail::to($user)->send(new ShareFilesMail($user, Auth::user(), $files));
 
         return redirect()->back();
-    }
-
-    public function sharedWithMe(Request $request)
-    {
-        $search = $request->get('search');
-        $query = File::getSharedWithMe();
-
-        if ($search) {
-            $query->where('name', 'like', "%$search%");
-        }
-
-        $files = $query->paginate(10);
-
-        $files = FileResource::collection($files);
-
-        if ($request->wantsJson()) {
-            return $files;
-        }
-
-        return Inertia::render('SharedWithMe', compact('files'));
-    }
-
-    public function sharedByMe(Request $request)
-    {
-        $search = $request->get('search');
-        $query = File::getSharedByMe();
-
-        if ($search) {
-            $query->where('name', 'like', "%$search%");
-        }
-
-        $files = $query->paginate(10);
-        $files = FileResource::collection($files);
-
-        if ($request->wantsJson()) {
-            return $files;
-        }
-
-        return Inertia::render('SharedByMe', compact('files'));
     }
 
     public function downloadSharedWithMe(FilesActionRequest $request)
